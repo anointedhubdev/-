@@ -39,7 +39,7 @@ async function joined(T,id){if(String(id)===ADMIN_ID)return true;let r=await cal
 function joinKb(){return{inline_keyboard:[[{text:"🔒 channel1",url:"https://t.me/PremiumNestNG"}],[{text:"✅ 𝖨 𝖩𝖮𝖨𝖭𝖤𝖣",callback_data:"check_join"}]]}}
 async function cleanDeletes(){let now=Date.now(),keep=[];for(const d of DB.deleteQueue){if(d.at<=now)await call(d.token,"deleteMessage",{chat_id:d.chatId,message_id:d.msgId});else keep.push(d)}DB.deleteQueue=keep}
 async function setCommands(T,clone){await call(T,"setMyCommands",{commands:clone?[{command:"start",description:"⬇️ Start bot"},{command:"download",description:"⬇️ Download TikTok video"}]:[{command:"start",description:"⬇️ Start bot"},{command:"download",description:"⬇️ Download TikTok video"},{command:"plan",description:"👤 My plan and limit"}]})}
-async function animate(T,chatId,msgId){const f=["⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▱▱▱▱▱▱▱▱▱▱ 0%","⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▱▱▱▱▱▱▱▱ 20%","⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▰▰▱▱▱▱▱▱ 40%","⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▰▰▰▰▱▱▱▱ 60%","⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▰▰▰▰▰▰▱▱ 80%","✅ 𝖠𝖫𝖬𝖮𝖲𝖳 𝖱𝖤𝖠𝖣𝖸\n\n▰▰▰▰▰▰▰▰▰▰ 100%"];for(const x of f){await call(T,"editMessageText",{chat_id:chatId,message_id:msgId,text:"<b>"+x+"</b>\n\n<blockquote>"+DESC+"</blockquote>",parse_mode:"HTML"});await sleep(400)}}
+async function animate(T,chatId,msgId){const f=["⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▱▱▱▱▱▱▱▱ 20%","⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▰▰▰▰▱▱▱▱ 60%","✅ 𝖠𝖫𝖬𝖮𝖲𝖳 𝖱𝖤𝖠𝖣𝖸\n\n▰▰▰▰▰▰▰▰▰▰ 100%"];for(const x of f){await call(T,"editMessageText",{chat_id:chatId,message_id:msgId,text:"<b>"+x+"</b>\n\n<blockquote>"+DESC+"</blockquote>",parse_mode:"HTML"});await sleep(200)}}
 async function downloadTikTok(T,chatId,uid,name,url,send,ownerId){
  let clone=isClone(T),u=user(T,uid,name),reserved=false;
  if(clone&&String(uid)!==String(ownerId)){await send(chatId,privateTxt(),privateKb());log("clone_blocked",uid,name);return}
@@ -69,7 +69,9 @@ try{
  const ownerId=(req.query&&req.query.owner)||"";
  const clone=isClone(T);
  if(req.method==="GET"){
-  await cleanDeletes();if(T)await setCommands(T,clone);
+  await cleanDeletes();
+  if(T&&!clone)await call(T,"setWebhook",{url:"https://ttdownloderbot.vercel.app/api/webhook",drop_pending_updates:false,allowed_updates:["message","callback_query"]});
+  if(T)await setCommands(T,clone);
   if(req.query&&req.query.action==="stats"){
    if(req.query.key!==ADMIN_ID)return res.status(401).json({ok:false});
    return res.status(200).json({ok:true,users:Object.values(DB.users),clones:Object.values(DB.clones),activity:DB.activity});
@@ -77,12 +79,13 @@ try{
   return res.status(200).json({ok:true,active:true,bot:MASTER_USER,token:T?"FOUND":"MISSING",clone});
  }
  if(req.method!=="POST")return res.status(200).send("ok");
- await cleanDeletes();
  const u=req.body||{};
  const send=(c,t,k)=>call(T,"sendMessage",{chat_id:c,text:t,parse_mode:"HTML",reply_markup:k});
  const edit=(c,m,t,k)=>call(T,"editMessageText",{chat_id:c,message_id:m,text:t,parse_mode:"HTML",reply_markup:k});
  const ans=(id,t)=>call(T,"answerCallbackQuery",{callback_query_id:id,text:t||""});
  const isAdmin=id=>String(id)===ADMIN_ID;
+ if(u.callback_query)await ans(u.callback_query.id);
+ cleanDeletes();
  if(u.message){
   const m=u.message,chatId=m.chat.id,uid=m.from.id,text=m.text||"",name=m.from.first_name||"Guest";
   let me=user(T,uid,name),k=key(T,uid);
@@ -96,7 +99,7 @@ try{
    await send(chatId,"<b>🤖 𝖡𝖴𝖨𝖫𝖣𝖨𝖭𝖦 𝖸𝖮𝖴𝖱 𝖡𝖮𝖳...</b>");
    let meBot=await call(token,"getMe",{});
    if(!meBot.ok){DB.waitToken[k]=true;await send(chatId,"<b>❌ 𝖶𝖱𝖮𝖭𝖦 𝖳𝖮𝖪𝖤𝖭</b>\n\n<blockquote>Copy full token and paste again.</blockquote>");return res.status(200).send("ok")}
-   let set=await call(token,"setWebhook",{url:"https://ttdownloderbot.vercel.app/api/webhook?clone="+encodeURIComponent(token)+"&owner="+uid});
+   let set=await call(token,"setWebhook",{url:"https://ttdownloderbot.vercel.app/api/webhook?clone="+encodeURIComponent(token)+"&owner="+uid,allowed_updates:["message","callback_query"]});
    await setCommands(token,true);
    DB.clones[meBot.result.username]={username:meBot.result.username,owner:String(uid),ownerName:name,at:new Date().toISOString()};
    log("clone_created",uid,name,meBot.result.username);
@@ -109,7 +112,7 @@ try{
   if(text==="/download"){if(clone&&String(uid)!==String(ownerId))await send(chatId,privateTxt(),privateKb());else if(!clone&&!(await joined(T,uid)))await send(chatId,"<b>🔒 𝖩𝖮𝖨𝖭 𝖢𝖧𝖠𝖭𝖭𝖤𝖫</b>",joinKb());else await send(chatId,clone?"<b>⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣</b>\n\n<blockquote>Paste TikTok link now 👇</blockquote>\n\n"+CREDIT:dlTxt(me),clone?cloneKb():{inline_keyboard:[[BACK]]});return res.status(200).send("ok")}
   if(text==="/plan"&&!clone){await send(chatId,planTxt(me,T),{inline_keyboard:[[{text:"👥 𝖱𝖤𝖥𝖤𝖱",callback_data:"refer"}],[{text:"💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤",callback_data:"pay"}],[BACK]]});return res.status(200).send("ok")}
   if(text.startsWith("/start")){
-   await setCommands(T,clone);log(clone?"clone_start":"start",uid,name);
+   setCommands(T,clone);log(clone?"clone_start":"start",uid,name);
    if(clone){if(String(uid)!==String(ownerId))await send(chatId,privateTxt(),privateKb());else await send(chatId,cloneTxt(name),cloneKb());return res.status(200).send("ok")}
    let param=text.split(" ")[1]||"";
    if(param.startsWith("ref_")){let inv=param.replace("ref_",""),invK=key(T,inv);if(String(inv)!==String(uid)&&!DB.referredBy[k]){DB.referredBy[k]=inv;DB.refs[invK]=DB.refs[invK]||[];if(!DB.refs[invK].includes(String(uid)))DB.refs[invK].push(String(uid));let c=DB.refs[invK].length;log("referral",uid,name,"inviter "+inv);if(c%3===0){user(T,inv).bonus+=10;await send(inv,"<b>🎉 3 𝖱𝖤𝖥𝖤𝖱𝖱𝖠𝖫𝖲!</b>\n\n<blockquote>+10 extra downloads ✅</blockquote>",masterKb())}else await send(inv,"<b>🎉 𝖱𝖤𝖥𝖤𝖱𝖱𝖠𝖫 "+c+"/3</b>",masterKb())}}
@@ -128,16 +131,15 @@ try{
  if(u.callback_query){
   const q=u.callback_query,chatId=q.message.chat.id,uid=q.from.id,data=q.data,mid=q.message.message_id,name=q.from.first_name||"Guest";
   let me=user(T,uid,name),k=key(T,uid);
-  if(clone){if(String(uid)!==String(ownerId)){await edit(chatId,mid,privateTxt(),privateKb());await ans(q.id,"🔒 Private bot")}else{await edit(chatId,mid,"<b>⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣</b>\n\n<blockquote>Paste TikTok link now 👇</blockquote>\n\n"+CREDIT,cloneKb());await ans(q.id)}return res.status(200).send("ok")}
-  if(data==="check_join"){if(!(await joined(T,uid))){await ans(q.id,"❌ Join channel first")}else{await edit(chatId,mid,mainTxt(name,me),masterKb());await ans(q.id,"✅ Verified");if(DB.pendingLink[k]){let l=DB.pendingLink[k];delete DB.pendingLink[k];await downloadTikTok(T,chatId,uid,name,l,send,ownerId)}}return res.status(200).send("ok")}
-  if(data==="back"){await edit(chatId,mid,mainTxt(name,me),masterKb());await ans(q.id);return res.status(200).send("ok")}
-  if(data==="dl"){await edit(chatId,mid,dlTxt(me),{inline_keyboard:[[BACK]]});await ans(q.id);return res.status(200).send("ok")}
-  if(data==="plan"){await edit(chatId,mid,planTxt(me,T),{inline_keyboard:[[{text:"👥 𝖱𝖤𝖥𝖤𝖱",callback_data:"refer"}],[{text:"💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤",callback_data:"pay"}],[BACK]]});await ans(q.id);return res.status(200).send("ok")}
-  if(data==="refer"){await edit(chatId,mid,"<b>👥 𝖱𝖤𝖥𝖤𝖱 3 = +10 𝖤𝖷𝖳𝖱𝖠</b>\n\n<code>https://t.me/"+MASTER_USER+"?start=ref_"+uid+"</code>\n\n👥 𝖱𝖾𝖿𝖾𝗋𝗋𝖺𝗅𝗌: <b>"+(DB.refs[k]||[]).length+"</b>",{inline_keyboard:[[BACK]]});await ans(q.id);return res.status(200).send("ok")}
-  if(data==="pay"){DB.waitReceipt[k]=true;await edit(chatId,mid,"<b>💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤</b>\n\n<blockquote>₦3,000 for 1 week unlimited downloads for master bot.</blockquote>\n\n"+accountTxt()+"\n\n<blockquote>Send receipt photo here after payment.</blockquote>",{inline_keyboard:[[BACK]]});await ans(q.id);return res.status(200).send("ok")}
-  if(data==="clone"){DB.waitCloneReceipt[k]=true;await edit(chatId,mid,cloneTxtPay(),{inline_keyboard:[[BACK]]});await ans(q.id);return res.status(200).send("ok")}
-  await ans(q.id);
+  if(clone){if(String(uid)!==String(ownerId))await edit(chatId,mid,privateTxt(),privateKb());else await edit(chatId,mid,"<b>⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣</b>\n\n<blockquote>Paste TikTok link now 👇</blockquote>\n\n"+CREDIT,cloneKb());return res.status(200).send("ok")}
+  if(data==="check_join"){if(!(await joined(T,uid))){await send(chatId,"<b>❌ 𝖩𝖮𝖨𝖭 𝖢𝖧𝖠𝖭𝖭𝖤𝖫 𝖥𝖨𝖱𝖲𝖳</b>",joinKb())}else{await edit(chatId,mid,mainTxt(name,me),masterKb());if(DB.pendingLink[k]){let l=DB.pendingLink[k];delete DB.pendingLink[k];await downloadTikTok(T,chatId,uid,name,l,send,ownerId)}}return res.status(200).send("ok")}
+  if(data==="back"){await edit(chatId,mid,mainTxt(name,me),masterKb());return res.status(200).send("ok")}
+  if(data==="dl"){await edit(chatId,mid,dlTxt(me),{inline_keyboard:[[BACK]]});return res.status(200).send("ok")}
+  if(data==="plan"){await edit(chatId,mid,planTxt(me,T),{inline_keyboard:[[{text:"👥 𝖱𝖤𝖥𝖤𝖱",callback_data:"refer"}],[{text:"💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤",callback_data:"pay"}],[BACK]]});return res.status(200).send("ok")}
+  if(data==="refer"){await edit(chatId,mid,"<b>👥 𝖱𝖤𝖥𝖤𝖱 3 = +10 𝖤𝖷𝖳𝖱𝖠</b>\n\n<code>https://t.me/"+MASTER_USER+"?start=ref_"+uid+"</code>\n\n👥 𝖱𝖾𝖿𝖾𝗋𝗋𝖺𝗅𝗌: <b>"+(DB.refs[k]||[]).length+"</b>",{inline_keyboard:[[BACK]]});return res.status(200).send("ok")}
+  if(data==="pay"){DB.waitReceipt[k]=true;await edit(chatId,mid,"<b>💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤</b>\n\n<blockquote>₦3,000 for 1 week unlimited downloads for master bot.</blockquote>\n\n"+accountTxt()+"\n\n<blockquote>Send receipt photo here after payment.</blockquote>",{inline_keyboard:[[BACK]]});return res.status(200).send("ok")}
+  if(data==="clone"){DB.waitCloneReceipt[k]=true;await edit(chatId,mid,cloneTxtPay(),{inline_keyboard:[[BACK]]});return res.status(200).send("ok")}
  }
  return res.status(200).send("ok");
 }catch(e){return res.status(200).send("ok")}
- }
+}

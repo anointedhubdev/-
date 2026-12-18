@@ -1,4 +1,4 @@
-let DB={users:{},refs:{},referredBy:{},waitReceipt:{},waitCloneReceipt:{},waitToken:{},pendingLink:{},clones:{},activity:[],guideFileId:process.env.GUIDE_FILE_ID||"",deleteQueue:[]};
+let DB={users:{},refs:{},referredBy:{},waitReceipt:{},waitCloneReceipt:{},waitToken:{},pendingLink:{},clones:{},activity:[],deleteQueue:[]};
 const ADMIN_ID="6477524671";
 const MASTER_USER="anointedhubttdownloderbot";
 const BOT_NAME="𝖠𝖭𝖮𝖨𝖭𝖳𝖤𝖣𝖧𝖴𝖡 𝖳𝖨𝖪𝖳𝖮𝖪 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖤𝖱 𝖡𝖮𝖳";
@@ -21,14 +21,15 @@ function accountTxt(){return "Tap to reveal 👇\n<b>Account Number:</b> <tg-spo
 function masterKb(){return{inline_keyboard:[
 [{text:"⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣",callback_data:"dl"},{text:"👤 𝖬𝖸 𝖯𝖫𝖠𝖭",callback_data:"plan"}],
 [{text:"👥 𝖱𝖤𝖥𝖤𝖱",callback_data:"refer"},{text:"💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤",callback_data:"pay"}],
-[{text:"🤖 𝖢𝖫𝖮𝖭𝖤 𝖡𝖮𝖳",callback_data:"clone"}],
-[{text:"🎥 𝖧𝖮𝖶 𝖳𝖮 𝖢𝖱𝖤𝖠𝖳𝖤 𝖡𝖮𝖳",callback_data:"guide"}]
+[{text:"🤖 𝖢𝖫𝖮𝖭𝖤 𝖡𝖮𝖳",callback_data:"clone"}]
 ]}}
 function cloneKb(){return{inline_keyboard:[[{text:"⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣",callback_data:"dl"}]]}}
 function mainTxt(name,u){return "<b>⬇️ "+BOT_NAME+"</b> ✅\n\nHi "+name+" 👋\n\n<blockquote>"+DESC+"</blockquote>\n\n<b>𝖯𝖺𝗌𝗍𝖾 𝖳𝗂𝗄𝖳𝗈𝗄 𝗅𝗂𝗇𝗄 𝗇𝗈𝗐 👇</b>\n\n📥 <b>𝖫𝖾𝖿𝗍 𝗍𝗈𝖽𝖺𝗒: "+left(u)+"</b>\n👥 <b>𝖱𝖾𝖿𝖾𝗋𝗋𝖺𝗅𝗌: "+(DB.refs[key(process.env.BOT_TOKEN||"",u.id)]||[]).length+" / 3</b>\n💎 <b>𝖯𝗅𝖺𝗇: "+(isPaid(u)?"𝖯𝖠𝖨𝖣 ✅":"𝖥𝖱𝖤𝖤")+"</b>"}
 function cloneTxt(name){return "<b>⬇️ 𝖳𝖨𝖪𝖳𝖮𝖪 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖤𝖱</b> ✅\n\nHi "+name+" 👋\n\n<blockquote>Paste TikTok link, get video without watermark.</blockquote>\n\n<b>𝖯𝖺𝗌𝗍𝖾 𝖳𝗂𝗄𝖳𝗈𝗄 𝗅𝗂𝗇𝗄 𝗇𝗈𝗐 👇</b>\n\n"+CREDIT}
 function planTxt(u,T){return "<b>👤 𝖬𝖸 𝖯𝖫𝖠𝖭</b>\n\n<blockquote>Free: strict 5 per day\nRefer 3 = +10 extra</blockquote>\n\n📥 𝖫𝖾𝖿𝗍: <b>"+left(u)+"</b>\n👥 𝖱𝖾𝖿𝖾𝗋𝗋𝖺𝗅𝗌: <b>"+(DB.refs[key(T,u.id)]||[]).length+"</b>\n💎 𝖯𝗅𝖺𝗇: <b>"+(isPaid(u)?"𝖯𝖠𝖨𝖣 ✅":"𝖥𝖱𝖤𝖤")+"</b>"}
 function dlTxt(u){return "<b>⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣</b>\n\n<blockquote>"+DESC+"</blockquote>\n\n<b>𝖯𝖺𝗌𝗍𝖾 𝖳𝗂𝗄𝖳𝗈𝗄 𝗅𝗂𝗇𝗄 𝗇𝗈𝗐 👇</b>\n📥 𝖫𝖾𝖿𝗍 𝗍𝗈𝖽𝖺𝗒: <b>"+left(u)+"</b>\n\n⚠️ <b>Save video after download, it deletes after 2 minutes</b>"}
+function cloneTxtPay(){return "<b>🤖 𝖢𝖫𝖮𝖭𝖤 𝖡𝖮𝖳</b>\n\n<blockquote>Pay ₦10,000 to clone this bot.\nOne time payment.\nOnly you fit use your cloned bot.</blockquote>\n\n"+accountTxt()+"\n\n<blockquote>After payment, send receipt photo here.</blockquote>"}
+function instructionsTxt(){return "<b>✅ 𝖯𝖠𝖸𝖬𝖤𝖭𝖳 𝖢𝖮𝖬𝖯𝖫𝖤𝖳𝖤</b>\n\n<b>𝖭𝖮𝖶 𝖢𝖱𝖤𝖠𝖳𝖤 𝖸𝖮𝖴𝖱 𝖡𝖮𝖳:</b>\n\n<blockquote>1. Open @BotFather\n2. Tap START\n3. Send /newbot\n4. Write your bot name\nExample: My TikTok Downloader\n5. Write your bot username, e must end with bot\nExample: MyTikTokDownloaderBot\n6. BotFather go send you token\n7. Copy the full token\n8. Come back here\n9. Paste the token here</blockquote>\n\n<b>𝖯𝖺𝗌𝗍𝖾 𝗒𝗈𝗎𝗋 𝗍𝗈𝗄𝖾𝗇 𝗁𝖾𝗋𝖾 𝗇𝗈𝗐 👇</b>"}
 function privateTxt(){return "<b>🔒 𝖳𝖧𝖨𝖲 𝖡𝖮𝖳 𝖨𝖲 𝖯𝖱𝖨𝖵𝖠𝖳𝖤</b>\n\n<blockquote>Only the owner can use this bot.\nUse the master bot to download, or clone your own bot.</blockquote>\n\n"+CREDIT}
 function privateKb(){return{inline_keyboard:[
 [{text:"⬇️ 𝖴𝖲𝖤 𝖬𝖠𝖲𝖳𝖤𝖱 𝖡𝖮𝖳",url:"https://t.me/"+MASTER_USER}],
@@ -62,11 +63,6 @@ async function downloadTikTok(T,chatId,uid,name,url,send,ownerId){
   if(loadId)await call(T,"editMessageText",{chat_id:chatId,message_id:loadId,text:"<b>❌ 𝖢𝖮𝖴𝖫𝖣 𝖭𝖮𝖳 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣</b>\n\n<blockquote>Check link is TikTok and public, then try again.</blockquote>",parse_mode:"HTML",reply_markup:clone?cloneKb():{inline_keyboard:[[{text:"⬇️ 𝖳𝖱𝖸 𝖠𝖦𝖠𝖨𝖭",callback_data:"dl"}],[BACK]]}});
  }
 }
-async function sendGuide(T,chatId,send){
- let caption="🎥 <b>𝖧𝖮𝖶 𝖳𝖮 𝖢𝖱𝖤𝖠𝖳𝖤 𝖸𝖮𝖴𝖱 𝖡𝖮𝖳</b>\n\n<blockquote>1. Open @BotFather\n2. Send /newbot\n3. Write bot name\n4. Write username ending with bot\n5. Copy token\n6. Come back here, paste token</blockquote>";
- if(DB.guideFileId)await call(T,"sendPhoto",{chat_id:chatId,photo:DB.guideFileId,caption,parse_mode:"HTML",reply_markup:{inline_keyboard:[[{text:"🤖 𝖢𝖫𝖮𝖭𝖤 𝖡𝖮𝖳",callback_data:"clone"}],[BACK]]}});
- else await send(chatId,caption,{inline_keyboard:[[{text:"🤖 𝖢𝖫𝖮𝖭𝖤 𝖡𝖮𝖳",callback_data:"clone"}],[BACK]]});
-}
 export default async function handler(req,res){
 try{
  const T=(req.query&&req.query.clone)||process.env.BOT_TOKEN||"";
@@ -76,7 +72,7 @@ try{
   await cleanDeletes();if(T)await setCommands(T,clone);
   if(req.query&&req.query.action==="stats"){
    if(req.query.key!==ADMIN_ID)return res.status(401).json({ok:false});
-   return res.status(200).json({ok:true,users:Object.values(DB.users),clones:Object.values(DB.clones),activity:DB.activity,guide:!!DB.guideFileId});
+   return res.status(200).json({ok:true,users:Object.values(DB.users),clones:Object.values(DB.clones),activity:DB.activity});
   }
   return res.status(200).json({ok:true,active:true,bot:MASTER_USER,token:T?"FOUND":"MISSING",clone});
  }
@@ -90,21 +86,16 @@ try{
  if(u.message){
   const m=u.message,chatId=m.chat.id,uid=m.from.id,text=m.text||"",name=m.from.first_name||"Guest";
   let me=user(T,uid,name),k=key(T,uid);
-  if(!clone&&isAdmin(uid)&&m.photo&&(m.caption||"").toUpperCase().includes("GUIDE")){
-   DB.guideFileId=m.photo[m.photo.length-1].file_id;
-   await send(chatId,"<b>✅ 𝖦𝖴𝖨𝖣𝖤 𝖨𝖬𝖠𝖦𝖤 𝖲𝖠𝖵𝖤𝖣</b>\n\n<blockquote>Users go see this image when dem tap HOW TO CREATE BOT.\nSave this file_id for Vercel GUIDE_FILE_ID so e no reset:</blockquote>\n<code>"+DB.guideFileId+"</code>",masterKb());
-   return res.status(200).send("ok");
-  }
   if(text==="/cancel"||text==="/menu"){DB.waitReceipt[k]=DB.waitCloneReceipt[k]=DB.waitToken[k]=false;await send(chatId,clone?cloneTxt(name):mainTxt(name,me),clone?cloneKb():masterKb());return res.status(200).send("ok")}
-  if(!clone&&isAdmin(uid)&&text==="/admin"){await send(chatId,"<b>🔐 𝖠𝖣𝖬𝖨𝖭</b>\n\n👥 Users: "+Object.keys(DB.users).length+"\n🤖 Clones: "+Object.keys(DB.clones).length+"\n🎥 Guide image: "+(DB.guideFileId?"SAVED ✅":"NOT SAVED ❌ send image with caption GUIDE")+"\n\n<code>/approve USER_ID</code>\n<code>/approveclone USER_ID</code>\n<code>/broadcast message</code>",{inline_keyboard:[[{text:"📊 𝖣𝖠𝖲𝖧𝖡𝖮𝖠𝖱𝖣",web_app:{url:"https://ttdownloderbot.vercel.app/api/dashboard"}}],[BACK]]});return res.status(200).send("ok")}
+  if(!clone&&isAdmin(uid)&&text==="/admin"){await send(chatId,"<b>🔐 𝖠𝖣𝖬𝖨𝖭</b>\n\n👥 Users: "+Object.keys(DB.users).length+"\n🤖 Clones: "+Object.keys(DB.clones).length+"\n\n<code>/approve USER_ID</code>\n<code>/approveclone USER_ID</code>\n<code>/broadcast message</code>",{inline_keyboard:[[{text:"📊 𝖣𝖠𝖲𝖧𝖡𝖮𝖠𝖱𝖣",web_app:{url:"https://ttdownloderbot.vercel.app/api/dashboard"}}],[BACK]]});return res.status(200).send("ok")}
   if(!clone&&isAdmin(uid)&&text.startsWith("/broadcast")){let msg=text.replace("/broadcast","").trim();let ids=[...new Set(Object.values(DB.users).map(x=>x.id))];for(const id of ids)await send(id,"<b>📢 𝖠𝖭𝖭𝖮𝖴𝖭𝖢𝖤𝖬𝖤𝖭𝖳</b>\n\n<blockquote>"+msg+"</blockquote>",masterKb());await send(chatId,"<b>✅ 𝖡𝖱𝖮𝖠𝖣𝖢𝖠𝖲𝖳 𝖲𝖤𝖭𝖳</b>",masterKb());return res.status(200).send("ok")}
-  if(!clone&&isAdmin(uid)&&text.startsWith("/approveclone")){let id=text.split(" ")[1];DB.waitToken[key(T,id)]=true;await send(id,"<b>🤖 𝖢𝖫𝖮𝖭𝖤 𝖯𝖠𝖸𝖬𝖤𝖭𝖳 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 ✅</b>",{inline_keyboard:[[{text:"🎥 𝖧𝖮𝖶 𝖳𝖮 𝖢𝖱𝖤𝖠𝖳𝖤 𝖡𝖮𝖳",callback_data:"guide"}],[BACK]]});await sendGuide(T,id,send);await send(id,"<b>𝖯𝖺𝗌𝗍𝖾 𝗒𝗈𝗎𝗋 𝖻𝗈𝗍 𝗍𝗈𝗄𝖾𝗇 𝗁𝖾𝗋𝖾 𝗇𝗈𝗐 👇</b>");await send(chatId,"<b>✅ 𝖢𝖫𝖮𝖭𝖤 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 "+id+"</b>",masterKb());log("clone_approved",id,"");return res.status(200).send("ok")}
+  if(!clone&&isAdmin(uid)&&text.startsWith("/approveclone")){let id=text.split(" ")[1];DB.waitToken[key(T,id)]=true;await send(id,instructionsTxt());await send(chatId,"<b>✅ 𝖢𝖫𝖮𝖭𝖤 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 "+id+"</b>",masterKb());log("clone_approved",id,"");return res.status(200).send("ok")}
   if(!clone&&isAdmin(uid)&&text.startsWith("/approve")){let id=text.split(" ")[1];user(T,id).paidUntil=Date.now()+604800000;await send(id,"<b>💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 ✅</b>\n\n<blockquote>Unlimited downloads for 1 week.</blockquote>",masterKb());await send(chatId,"<b>✅ 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 "+id+"</b>",masterKb());log("upgrade_approved",id,"");return res.status(200).send("ok")}
   if(!clone&&DB.waitToken[k]&&text.includes(":")){
    DB.waitToken[k]=false;let token=text.trim();
    await send(chatId,"<b>🤖 𝖡𝖴𝖨𝖫𝖣𝖨𝖭𝖦 𝖸𝖮𝖴𝖱 𝖡𝖮𝖳...</b>");
    let meBot=await call(token,"getMe",{});
-   if(!meBot.ok){DB.waitToken[k]=true;await send(chatId,"<b>❌ 𝖶𝖱𝖮𝖭𝖦 𝖳𝖮𝖪𝖤𝖭</b>\n\n<blockquote>Copy full token and paste again.</blockquote>",{inline_keyboard:[[{text:"🎥 𝖧𝖮𝖶 𝖳𝖮 𝖢𝖱𝖤𝖠𝖳𝖤 𝖡𝖮𝖳",callback_data:"guide"}],[BACK]]});return res.status(200).send("ok")}
+   if(!meBot.ok){DB.waitToken[k]=true;await send(chatId,"<b>❌ 𝖶𝖱𝖮𝖭𝖦 𝖳𝖮𝖪𝖤𝖭</b>\n\n<blockquote>Copy full token and paste again.</blockquote>");return res.status(200).send("ok")}
    let set=await call(token,"setWebhook",{url:"https://ttdownloderbot.vercel.app/api/webhook?clone="+encodeURIComponent(token)+"&owner="+uid});
    await setCommands(token,true);
    DB.clones[meBot.result.username]={username:meBot.result.username,owner:String(uid),ownerName:name,at:new Date().toISOString()};
@@ -123,7 +114,7 @@ try{
    let param=text.split(" ")[1]||"";
    if(param.startsWith("ref_")){let inv=param.replace("ref_",""),invK=key(T,inv);if(String(inv)!==String(uid)&&!DB.referredBy[k]){DB.referredBy[k]=inv;DB.refs[invK]=DB.refs[invK]||[];if(!DB.refs[invK].includes(String(uid)))DB.refs[invK].push(String(uid));let c=DB.refs[invK].length;log("referral",uid,name,"inviter "+inv);if(c%3===0){user(T,inv).bonus+=10;await send(inv,"<b>🎉 3 𝖱𝖤𝖥𝖤𝖱𝖱𝖠𝖫𝖲!</b>\n\n<blockquote>+10 extra downloads ✅</blockquote>",masterKb())}else await send(inv,"<b>🎉 𝖱𝖤𝖥𝖤𝖱𝖱𝖠𝖫 "+c+"/3</b>",masterKb())}}
    if(!(await joined(T,uid))){await send(chatId,"<b>🔒 𝖩𝖮𝖨𝖭 𝖢𝖧𝖠𝖭𝖭𝖤𝖫 𝖳𝖮 𝖴𝖲𝖤 𝖡𝖮𝖳</b>\n\n<blockquote>"+DESC+"</blockquote>",joinKb());return res.status(200).send("ok")}
-   if(param==="clone"){DB.waitCloneReceipt[k]=true;await send(chatId,"<b>🤖 𝖢𝖫𝖮𝖭𝖤 𝖡𝖮𝖳</b>\n\n<blockquote>Pay ₦10,000 to clone this bot.\nOne time payment.\nOnly you fit use your cloned bot.</blockquote>\n\n"+accountTxt()+"\n\n<blockquote>After payment, send receipt photo here.</blockquote>",{inline_keyboard:[[{text:"🎥 𝖧𝖮𝖶 𝖳𝖮 𝖢𝖱𝖤𝖠𝖳𝖤 𝖡𝖮𝖳",callback_data:"guide"}],[BACK]]});return res.status(200).send("ok")}
+   if(param==="clone"){DB.waitCloneReceipt[k]=true;await send(chatId,cloneTxtPay(),{inline_keyboard:[[BACK]]});return res.status(200).send("ok")}
    await send(chatId,mainTxt(name,me),masterKb());return res.status(200).send("ok");
   }
   if(text.includes("tiktok.com")){
@@ -144,8 +135,7 @@ try{
   if(data==="plan"){await edit(chatId,mid,planTxt(me,T),{inline_keyboard:[[{text:"👥 𝖱𝖤𝖥𝖤𝖱",callback_data:"refer"}],[{text:"💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤",callback_data:"pay"}],[BACK]]});await ans(q.id);return res.status(200).send("ok")}
   if(data==="refer"){await edit(chatId,mid,"<b>👥 𝖱𝖤𝖥𝖤𝖱 3 = +10 𝖤𝖷𝖳𝖱𝖠</b>\n\n<code>https://t.me/"+MASTER_USER+"?start=ref_"+uid+"</code>\n\n👥 𝖱𝖾𝖿𝖾𝗋𝗋𝖺𝗅𝗌: <b>"+(DB.refs[k]||[]).length+"</b>",{inline_keyboard:[[BACK]]});await ans(q.id);return res.status(200).send("ok")}
   if(data==="pay"){DB.waitReceipt[k]=true;await edit(chatId,mid,"<b>💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤</b>\n\n<blockquote>₦3,000 for 1 week unlimited downloads for master bot.</blockquote>\n\n"+accountTxt()+"\n\n<blockquote>Send receipt photo here after payment.</blockquote>",{inline_keyboard:[[BACK]]});await ans(q.id);return res.status(200).send("ok")}
-  if(data==="clone"){DB.waitCloneReceipt[k]=true;await edit(chatId,mid,"<b>🤖 𝖢𝖫𝖮𝖭𝖤 𝖡𝖮𝖳</b>\n\n<blockquote>Pay ₦10,000 to clone this bot.\nOne time payment.\nOnly you fit use your cloned bot.</blockquote>\n\n"+accountTxt()+"\n\n<blockquote>After payment, send receipt photo here.\nAfter approval, paste your bot token here.</blockquote>",{inline_keyboard:[[{text:"🎥 𝖧𝖮𝖶 𝖳𝖮 𝖢𝖱𝖤𝖠𝖳𝖤 𝖡𝖮𝖳",callback_data:"guide"}],[BACK]]});await ans(q.id);return res.status(200).send("ok")}
-  if(data==="guide"){await ans(q.id);await sendGuide(T,chatId,send);return res.status(200).send("ok")}
+  if(data==="clone"){DB.waitCloneReceipt[k]=true;await edit(chatId,mid,cloneTxtPay(),{inline_keyboard:[[BACK]]});await ans(q.id);return res.status(200).send("ok")}
   await ans(q.id);
  }
  return res.status(200).send("ok");

@@ -1,3 +1,5 @@
+import crypto from "crypto";
+function validTelegram(initData){try{const p=new URLSearchParams(initData);const h=p.get("hash");p.delete("hash");const d=[...p.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>k+"="+v).join("\n");const s=crypto.createHmac("sha256","WebAppData").update(process.env.BOT_TOKEN||"").digest();const c=crypto.createHmac("sha256",s).update(d).digest("hex");return c===h?JSON.parse(p.get("user")||"{}"):null}catch(e){return null}}
 let DB={users:{},refs:{},referredBy:{},waitReceipt:{},waitCloneReceipt:{},waitToken:{},pendingLink:{},clones:{},activity:[],deleteQueue:[]};
 const ADMIN_ID="6477524671";
 const MASTER_USER="anointedhubttdownloderbot";
@@ -72,14 +74,19 @@ try{
   await cleanDeletes();
   if(T&&!clone)await call(T,"setWebhook",{url:"https://ttdownloderbot.vercel.app/api/webhook",drop_pending_updates:false,allowed_updates:["message","callback_query"]});
   if(T)await setCommands(T,clone);
-  if(req.query&&req.query.action==="stats"){
-   if(req.query.key!==ADMIN_ID)return res.status(401).json({ok:false});
-   return res.status(200).json({ok:true,users:Object.values(DB.users),clones:Object.values(DB.clones),activity:DB.activity});
+  if(req.query&&req.query.dashboard){
+   res.setHeader("Content-Type","text/html");
+   return res.status(200).send(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://telegram.org/js/telegram-web-app.js"></script><style>body{font-family:Arial;background:#05081f;color:#fff;margin:0;padding:18px}.card{background:#101736;border:1px solid #245;border-radius:16px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.num{font-size:28px;font-weight:bold;color:#4fc3ff}small{color:#bcd}li{margin:8px 0;word-break:break-word}button{background:#168bff;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:bold}</style></head><body><h1>⬇️ ANOINTEDHUB Dashboard</h1><button onclick="load()">🔄 Refresh</button><div id="app">Checking...</div><script>const tg=window.Telegram.WebApp;tg.ready();tg.expand();async function load(){if(!tg.initData){document.getElementById('app').innerHTML='<div class=card>🔒 Open inside Telegram from /admin</div>';return}const r=await fetch('/api/webhook?dashboard=1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});const d=await r.json();if(!d.ok){document.getElementById('app').innerHTML='<div class=card>🔒 Only admin Telegram</div>';return}const dl=(d.users||[]).reduce((a,u)=>a+(u.downloads||0),0);document.getElementById('app').innerHTML='<div class=grid><div class=card><div class=num>'+d.users.length+'</div><small>Users</small></div><div class=card><div class=num>'+dl+'</div><small>Downloads</small></div><div class=card><div class=num>'+d.clones.length+'</div><small>Cloned bots</small></div><div class=card><div class=num>✅</div><small>Active</small></div></div><div class=card><h3>🤖 Cloned Bots</h3><ul>'+(d.clones.map(c=>'<li>@'+c.username+'<br><small>Owner: '+c.ownerName+' '+c.owner+'</small></li>').join('')||'<li>No clone yet</li>')+'</ul></div><div class=card><h3>👥 Users</h3><ul>'+(d.users.slice(0,50).map(u=>'<li>'+u.name+' <small>'+u.id+'</small><br><small>Used: '+u.used+' Bonus: '+u.bonus+' Downloads: '+u.downloads+'</small></li>').join('')||'<li>No user yet</li>')+'</ul></div><div class=card><h3>📋 Activity</h3><ul>'+(d.activity.slice(0,80).map(a=>'<li><b>'+a.type+'</b> '+a.name+' <small>'+a.uid+'</small><br><small>'+a.at+' '+a.extra+'</small></li>').join('')||'<li>No activity yet</li>')+'</ul></div>'}load();setInterval(load,15000)</script></body></html>`);
   }
   return res.status(200).json({ok:true,active:true,bot:MASTER_USER,token:T?"FOUND":"MISSING",clone});
  }
  if(req.method!=="POST")return res.status(200).send("ok");
  const u=req.body||{};
+ if(req.query&&req.query.dashboard&&u.initData){
+  const adm=validTelegram(u.initData);
+  if(!adm||String(adm.id)!==ADMIN_ID)return res.status(403).json({ok:false});
+  return res.status(200).json({ok:true,users:Object.values(DB.users),clones:Object.values(DB.clones),activity:DB.activity});
+ }
  const send=(c,t,k)=>call(T,"sendMessage",{chat_id:c,text:t,parse_mode:"HTML",reply_markup:k});
  const edit=(c,m,t,k)=>call(T,"editMessageText",{chat_id:c,message_id:m,text:t,parse_mode:"HTML",reply_markup:k});
  const ans=(id,t)=>call(T,"answerCallbackQuery",{callback_query_id:id,text:t||""});
@@ -90,7 +97,7 @@ try{
   const m=u.message,chatId=m.chat.id,uid=m.from.id,text=m.text||"",name=m.from.first_name||"Guest";
   let me=user(T,uid,name),k=key(T,uid);
   if(text==="/cancel"||text==="/menu"){DB.waitReceipt[k]=DB.waitCloneReceipt[k]=DB.waitToken[k]=false;await send(chatId,clone?cloneTxt(name):mainTxt(name,me),clone?cloneKb():masterKb());return res.status(200).send("ok")}
-  if(!clone&&isAdmin(uid)&&text==="/admin"){await send(chatId,"<b>🔐 𝖠𝖣𝖬𝖨𝖭</b>\n\n👥 Users: "+Object.keys(DB.users).length+"\n🤖 Clones: "+Object.keys(DB.clones).length+"\n\n<code>/approve USER_ID</code>\n<code>/approveclone USER_ID</code>\n<code>/broadcast message</code>",{inline_keyboard:[[{text:"📊 𝖣𝖠𝖲𝖧𝖡𝖮𝖠𝖱𝖣",web_app:{url:"https://ttdownloderbot.vercel.app/api/dashboard"}}],[BACK]]});return res.status(200).send("ok")}
+  if(!clone&&isAdmin(uid)&&text==="/admin"){await send(chatId,"<b>🔐 𝖠𝖣𝖬𝖨𝖭</b>\n\n👥 Users: "+Object.keys(DB.users).length+"\n🤖 Clones: "+Object.keys(DB.clones).length+"\n\n<code>/approve USER_ID</code>\n<code>/approveclone USER_ID</code>\n<code>/broadcast message</code>",{inline_keyboard:[[{text:"📊 𝖣𝖠𝖲𝖧𝖡𝖮𝖠𝖱𝖣",web_app:{url:"https://ttdownloderbot.vercel.app/api/webhook?dashboard=1"}}],[BACK]]});return res.status(200).send("ok")}
   if(!clone&&isAdmin(uid)&&text.startsWith("/broadcast")){let msg=text.replace("/broadcast","").trim();let ids=[...new Set(Object.values(DB.users).map(x=>x.id))];for(const id of ids)await send(id,"<b>📢 𝖠𝖭𝖭𝖮𝖴𝖭𝖢𝖤𝖬𝖤𝖭𝖳</b>\n\n<blockquote>"+msg+"</blockquote>",masterKb());await send(chatId,"<b>✅ 𝖡𝖱𝖮𝖠𝖣𝖢𝖠𝖲𝖳 𝖲𝖤𝖭𝖳</b>",masterKb());return res.status(200).send("ok")}
   if(!clone&&isAdmin(uid)&&text.startsWith("/approveclone")){let id=text.split(" ")[1];DB.waitToken[key(T,id)]=true;await send(id,instructionsTxt());await send(chatId,"<b>✅ 𝖢𝖫𝖮𝖭𝖤 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 "+id+"</b>",masterKb());log("clone_approved",id,"");return res.status(200).send("ok")}
   if(!clone&&isAdmin(uid)&&text.startsWith("/approve")){let id=text.split(" ")[1];user(T,id).paidUntil=Date.now()+604800000;await send(id,"<b>💎 𝖴𝖯𝖦𝖱𝖠𝖣𝖤 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 ✅</b>\n\n<blockquote>Unlimited downloads for 1 week.</blockquote>",masterKb());await send(chatId,"<b>✅ 𝖠𝖯𝖯𝖱𝖮𝖵𝖤𝖣 "+id+"</b>",masterKb());log("upgrade_approved",id,"");return res.status(200).send("ok")}
@@ -142,4 +149,4 @@ try{
  }
  return res.status(200).send("ok");
 }catch(e){return res.status(200).send("ok")}
-}
+ }

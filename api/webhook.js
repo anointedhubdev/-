@@ -40,7 +40,7 @@ function privateKb(){return{inline_keyboard:[
 async function joined(T,id){if(String(id)===ADMIN_ID)return true;let r=await call(T,"getChatMember",{chat_id:CHANNEL,user_id:id});return["member","administrator","creator"].includes(r.result?.status)}
 function joinKb(){return{inline_keyboard:[[{text:"🔒 channel1",url:"https://t.me/PremiumNestNG"}],[{text:"✅ 𝖨 𝖩𝖮𝖨𝖭𝖤𝖣",callback_data:"check_join"}]]}}
 async function cleanDeletes(){let now=Date.now(),keep=[];for(const d of DB.deleteQueue){if(d.at<=now)await call(d.token,"deleteMessage",{chat_id:d.chatId,message_id:d.msgId});else keep.push(d)}DB.deleteQueue=keep}
-async function setCommands(T,clone){await call(T,"setMyCommands",{commands:clone?[{command:"start",description:"⬇️ Start bot"},{command:"download",description:"⬇️ Download TikTok video"}]:[{command:"start",description:"⬇️ Start bot"},{command:"download",description:"⬇️ Download TikTok video"},{command:"plan",description:"👤 My plan and limit"}]})}
+async function setCommands(T,clone){await call(T,"setMyCommands",{commands:clone?[{command:"start",description:"⬇️ Start bot"},{command:"download",description:"⬇️ Download TikTok video"},{command:"tutorial",description:"🎥 Watch tutorial"}]:[{command:"start",description:"⬇️ Start bot"},{command:"download",description:"⬇️ Download TikTok video"},{command:"tutorial",description:"🎥 Watch tutorial"},{command:"plan",description:"👤 My plan and limit"}]})}
 async function animate(T,chatId,msgId){const f=["⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▱▱▱▱▱▱▱▱ 20%","⬇️ 𝖣𝖮𝖶𝖭𝖫𝖮𝖠𝖣𝖨𝖭𝖦\n\n▰▰▰▰▰▰▱▱▱▱ 60%","✅ 𝖠𝖫𝖬𝖮𝖲𝖳 𝖱𝖤𝖠𝖣𝖸\n\n▰▰▰▰▰▰▰▰▰▰ 100%"];for(const x of f){await call(T,"editMessageText",{chat_id:chatId,message_id:msgId,text:"<b>"+x+"</b>\n\n<blockquote>"+DESC+"</blockquote>",parse_mode:"HTML"});await sleep(200)}}
 async function downloadTikTok(T,chatId,uid,name,url,send,ownerId){
  let clone=isClone(T),u=user(T,uid,name),reserved=false;
@@ -96,6 +96,11 @@ try{
  if(u.message){
   const m=u.message,chatId=m.chat.id,uid=m.from.id,text=m.text||"",name=m.from.first_name||"Guest";
   let me=user(T,uid,name),k=key(T,uid);
+  if(text==="/tutorial"){
+   let copied=await call(T,"copyMessage",{chat_id:chatId,from_chat_id:"@anointedhubbots",message_id:749});
+   if(!copied.ok)await send(chatId,"<b>🎥 𝖳𝖴𝖳𝖮𝖱𝖨𝖠𝖫</b>\n\n<blockquote>Watch tutorial here 👇</blockquote>\n\nhttps://t.me/anointedhubbots/749",clone?cloneKb():masterKb());
+   return res.status(200).send("ok");
+  }
   if(text==="/cancel"||text==="/menu"){DB.waitReceipt[k]=DB.waitCloneReceipt[k]=DB.waitToken[k]=false;await send(chatId,clone?cloneTxt(name):mainTxt(name,me),clone?cloneKb():masterKb());return res.status(200).send("ok")}
   if(!clone&&isAdmin(uid)&&text==="/admin"){await send(chatId,"<b>🔐 𝖠𝖣𝖬𝖨𝖭</b>\n\n👥 Users: "+Object.keys(DB.users).length+"\n🤖 Clones: "+Object.keys(DB.clones).length+"\n\n<code>/approve USER_ID</code>\n<code>/approveclone USER_ID</code>\n<code>/broadcast message</code>",{inline_keyboard:[[{text:"📊 𝖣𝖠𝖲𝖧𝖡𝖮𝖠𝖱𝖣",web_app:{url:"https://ttdownloderbot.vercel.app/api/webhook?dashboard=1"}}],[BACK]]});return res.status(200).send("ok")}
   if(!clone&&isAdmin(uid)&&text.startsWith("/broadcast")){let msg=text.replace("/broadcast","").trim();let ids=[...new Set(Object.values(DB.users).map(x=>x.id))];for(const id of ids)await send(id,"<b>📢 𝖠𝖭𝖭𝖮𝖴𝖭𝖢𝖤𝖬𝖤𝖭𝖳</b>\n\n<blockquote>"+msg+"</blockquote>",masterKb());await send(chatId,"<b>✅ 𝖡𝖱𝖮𝖠𝖣𝖢𝖠𝖲𝖳 𝖲𝖤𝖭𝖳</b>",masterKb());return res.status(200).send("ok")}
@@ -149,4 +154,4 @@ try{
  }
  return res.status(200).send("ok");
 }catch(e){return res.status(200).send("ok")}
- }
+}
